@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Trainer Game</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(to bottom right, #f0f9ff, #e0e7ff);
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+        }
+        h1 {
+            text-align: center;
+            color: #1e40af;
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            text-align: center;
+            color: #6b7280;
+            margin-bottom: 30px;
+        }
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        .stat-card {
+            background: #f8fafc;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            border: 1px solid #e2e8f0;
+        }
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #1e40af;
+        }
+        .stat-label {
+            font-size: 12px;
+            color: #6b7280;
+            margin-top: 5px;
+        }
+        .section {
+            background: #f8fafc;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border: 1px solid #e2e8f0;
+        }
+        .section h2 {
+            margin-top: 0;
+            color: #374151;
+            font-size: 18px;
+        }
+        .ai-types {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .ai-type-btn {
+            padding: 12px;
+            border: 2px solid #d1d5db;
+            border-radius: 8px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+        .ai-type-btn:hover {
+            border-color: #3b82f6;
+        }
+        .ai-type-btn.active {
+            border-color: #3b82f6;
+            background: #eff6ff;
+            color: #1e40af;
+        }
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.3s;
+            margin: 5px;
+        }
+        .btn-primary {
+            background: #3b82f6;
+            color: white;
+        }
+        .btn-primary:hover:not(:disabled) {
+            background: #2563eb;
+        }
+        .btn-success {
+            background: #10b981;
+            color: white;
+        }
+        .btn-success:hover:not(:disabled) {
+            background: #059669;
+        }
+        .btn-secondary {
+            background: #6b7280;
+            color: white;
+        }
+        .btn-secondary:hover {
+            background: #4b5563;
+        }
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            background: #e5e7eb;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+        .progress-fill {
+            height: 100%;
+            background: #3b82f6;
+            transition: width 0.5s;
+            border-radius: 10px;
+        }
+        .test-result {
+            padding: 10px;
+            border-radius: 6px;
+            margin: 10px 0;
+            font-weight: bold;
+        }
+        .success {
+            background: #d1fae5;
+            color: #065f46;
+        }
+        .error {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+        .status-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            font-size: 14px;
+        }
+        .instructions {
+            background: #eff6ff;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+        .instructions h3 {
+            margin-top: 0;
+            color: #1e40af;
+        }
+        .instructions ul {
+            margin: 0;
+            padding-left: 20px;
+        }
+        .instructions li {
+            margin-bottom: 5px;
+            color: #374151;
+        }
+        @media (max-width: 600px) {
+            .container {
+                padding: 10px;
+            }
+            .stats {
+                grid-template-columns: 1fr 1fr;
+            }
+            .ai-types {
+                grid-template-columns: 1fr;
+            }
+            .status-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>AI Trainer Game</h1>
+        <p class="subtitle">Latih AI-mu dan lihat seberapa pintar dia!</p>
+
+        <!-- Stats -->
+        <div class="stats">
+            <div class="stat-card">
+                <div id="trainingData" class="stat-value">0</div>
+                <div class="stat-label">Data Training</div>
+            </div>
+            <div class="stat-card">
+                <div id="aiAccuracy" class="stat-value">0%</div>
+                <div class="stat-label">Akurasi AI</div>
+            </div>
+            <div class="stat-card">
+                <div id="score" class="stat-value">0</div>
+                <div class="stat-label">Skor</div>
+            </div>
+            <div class="stat-card">
+                <div id="level" class="stat-value">Level 1</div>
+                <div class="stat-label">Tingkat</div>
+            </div>
+        </div>
+
+        <!-- AI Type Selection -->
+        <div class="section">
+            <h2>Pilih Jenis AI</h2>
+            <div class="ai-types">
+                <button class="ai-type-btn active" data-type="classification">
+                    <div>Klasifikasi</div>
+                    <div style="font-size: 12px; color: #6b7280;">Mengelompokkan data</div>
+                </button>
+                <button class="ai-type-btn" data-type="prediction">
+                    <div>Prediksi</div>
+                    <div style="font-size: 12px; color: #6b7280;">Memprediksi masa depan</div>
+                </button>
+                <button class="ai-type-btn" data-type="generation">
+                    <div>Generasi</div>
+                    <div style="font-size: 12px; color: #6b7280;">Membuat konten baru</div>
+                </button>
+            </div>
+        </div>
+
+        <!-- Training Area -->
+        <div class="section">
+            <h2>Area Training</h2>
+            <button id="trainBtn" class="btn btn-primary">Beri Data Training</button>
+            <div class="progress-bar">
+                <div id="progressFill" class="progress-fill" style="width: 0%"></div>
+            </div>
+            <div style="font-size: 14px; color: #6b7280;">Progress: <span id="progressText">0%</span></div>
+        </div>
+
+        <!-- Testing Area -->
+        <div class="section">
+            <h2>Area Testing</h2>
+            <button id="testBtn" class="btn btn-success" disabled>Test AI</button>
+            <div id="testResult" class="test-result" style="display: none;"></div>
+            <div id="testWarning" style="font-size: 14px; color: #6b7280; display: none;">
+                Berikan setidaknya 1 data training sebelum testing
+            </div>
+        </div>
+
+        <!-- AI Status -->
+        <div class="section">
+            <h2>Status AI</h2>
+            <div class="status-grid">
+                <div><strong>Jenis AI:</strong> <span id="aiType">Klasifikasi</span></div>
+                <div><strong>Tingkat Pembelajaran:</strong> <span id="aiLevel">Pemula</span></div>
+                <div><strong>Status:</strong> <span id="aiStatus">Butuh banyak belajar</span></div>
+                <div><strong>Skor Total:</strong> <span id="totalScore">0</span></div>
+            </div>
+        </div>
+
+        <!-- Reset Button -->
+        <div style="text-align: center; margin: 20px 0;">
+            <button id="resetBtn" class="btn btn-secondary">Reset Game</button>
+        </div>
+
+        <!-- Instructions -->
+        <div class="instructions">
+            <h3>Cara Bermain:</h3>
+            <ul>
+                <li>Pilih jenis AI yang ingin dilatih</li>
+                <li>Klik "Beri Data Training" untuk melatih AI (semakin banyak, semakin pintar)</li>
+                <li>Gunakan "Test AI" untuk menguji kemampuan AI</li>
+                <li>Raih skor tertinggi dengan akurasi tinggi!</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        // State variables
+        let aiType = 'classification';
+        let trainingData = 0;
+        let aiAccuracy = 0;
+        let score = 0;
+        let level = 1;
+        let isTraining = false;
+
+        // DOM elements
+        const trainingDataEl = document.getElementById('trainingData');
+        const aiAccuracyEl = document.getElementById('aiAccuracy');
+        const scoreEl = document.getElementById('score');
+        const levelEl = document.getElementById('level');
+        const aiTypeEl = document.getElementById('aiType');
+        const aiLevelEl = document.getElementById('aiLevel');
+        const aiStatusEl = document.getElementById('aiStatus');
+        const totalScoreEl = document.getElementById('totalScore');
+        const progressFillEl = document.getElementById('progressFill');
+        const progressTextEl = document.getElementById('progressText');
+        const trainBtn = document.getElementById('trainBtn');
+        const testBtn = document.getElementById('testBtn');
+        const testResultEl = document.getElementById('testResult');
+        const testWarningEl = document.getElementById('testWarning');
+        const resetBtn = document.getElementById('resetBtn');
+
+        // AI Type buttons
+        const typeBtns = document.querySelectorAll('.ai-type-btn');
+
+        // Update display function
+        function updateDisplay() {
+            trainingDataEl.textContent = trainingData;
+            aiAccuracyEl.textContent = aiAccuracy.toFixed(1) + '%';
+            scoreEl.textContent = score;
+            totalScoreEl.textContent = score;
+            levelEl.textContent = `Level ${level}`;
+            progressFillEl.style.width = aiAccuracy + '%';
+            progressTextEl.textContent = aiAccuracy.toFixed(1) + '%';
+
+            // Update AI type
+            const typeNames = { classification: 'Klasifikasi', prediction: 'Prediksi', generation: 'Generasi' };
+            aiTypeEl.textContent = typeNames[aiType];
+
+            // Update level status
+            aiLevelEl.textContent = level === 1 ? 'Pemula' : level === 2 ? 'Menengah' : 'Ahli';
+
+            // Update AI status
+            if (aiAccuracy < 30) aiStatusEl.textContent = 'Butuh banyak belajar';
+            else if (aiAccuracy < 70) aiStatusEl.textContent = 'Sedang belajar';
+            else aiStatusEl.textContent = 'Sudah pintar';
+
+            // Update test button
+            testBtn.disabled = trainingData === 0;
+            testWarningEl.style.display = trainingData === 0 ? 'block' : 'none';
+        }
+
+        // Train AI function
+        function trainAI() {
+            if (isTraining) return;
+            isTraining = true;
+            trainBtn.textContent = 'Melatih AI...';
+            trainBtn.disabled = true;
+
+            setTimeout(() => {
+                const improvement = Math.random() * 20;
+                aiAccuracy = Math.min(aiAccuracy + improvement, 95);
+                trainingData++;
+                score += Math.floor(improvement * 10);
+
+                // Level up every 5 trainings
+                if (trainingData % 5 === 0) level++;
+
+                updateDisplay();
+                isTraining = false;
+                trainBtn.textContent = 'Beri Data Training';
+                trainBtn.disabled = false;
+            }, 1000);
+        }
+
+        // Test AI function
+        function testAI() {
+            if (trainingData === 0) return;
+            const successChance = aiAccuracy / 100;
+            const isSuccess = Math.random() < successChance;
+
+            if (isSuccess) {
+                testResultEl.textContent = '✅ AI berhasil! Prediksi akurat';
+                testResultEl.className = 'test-result success';
+                score += 50;
+            } else {
+                testResultEl.textContent = '❌ AI gagal! Perlu lebih banyak training';
+                testResultEl.className = 'test-result error';
+            }
+
+            updateDisplay();
+            testResultEl.style.display = 'block';
+            setTimeout(() => {
+                testResultEl.style.display = 'none';
+            }, 2000);
+        }
+
+        // Reset game
+        function resetGame() {
+            aiType = 'classification';
+            trainingData = 0;
+            aiAccuracy = 0;
+            score = 0;
+            level = 1;
+            updateDisplay();
+            typeBtns.forEach(btn => btn.classList.remove('active'));
+            document.querySelector('[data-type="classification"]').classList.add('active');
+        }
+
+        // Event listeners
+        trainBtn.addEventListener('click', trainAI);
+        testBtn.addEventListener('click', testAI);
+        resetBtn.addEventListener('click', resetGame);
+
+        typeBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                typeBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                aiType = btn.dataset.type;
+                updateDisplay();
+            });
+        });
+
+        // Initial update
+        updateDisplay();
+    </script>
+</body>
+</html>
